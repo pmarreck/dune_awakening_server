@@ -38,6 +38,7 @@ New players should read [first hours](first-hours.frontmatter.md), [common newbi
 | [safe-travel](safe-travel.frontmatter.md) | Scouting tools, routes, flying between maps |
 | [vehicle-safety](vehicle-safety.frontmatter.md) | Parking, fuel, backup and recovery |
 | [death-and-recovery](death-and-recovery.frontmatter.md) | Respawn beacons, death drops, worm deaths |
+| [logging-out](logging-out.frontmatter.md) | Quitting away from home: the countdown and your vehicle |
 | [combat-basics](combat-basics.frontmatter.md) | Light, heavy, parry, shields, healing |
 | [keybinds-and-ui](keybinds-and-ui.frontmatter.md) | Default keys and easily missed UI features |
 | [daily-and-weekly-routines](daily-and-weekly-routines.frontmatter.md) | Session, daily and weekly loops; a gathering route pattern |
