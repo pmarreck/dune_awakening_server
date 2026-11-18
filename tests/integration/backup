@@ -66,7 +66,7 @@ n_before=$(libexec/dune-backup list --json | jq length)
 out=$(libexec/dune-backup restore "$b1" --yes 2>&1) || fail "restore failed: $out"
 [ "$(research)" = 5 ] || fail "restore did not bring back the backed-up data: $(research)"
 [ "$(libexec/dune-backup list --json | jq length)" = $((n_before + 1)) ] || fail "restore did not take a safety backup first"
-[ "$(libexec/dune-backup list --json | jq -r '.[0].label')" = "before restore" ] || fail "safety backup not labelled"
+[ "$(libexec/dune-backup list --json | jq -r '.[0].label')" = "before restore" ] || fail "safety backup not labeled"
 [ "$(q "select pg_get_userbyid(datdba) from pg_database where datname = 'dune_sb_9_9_9_9'" postgres)" = dune ] || fail "restored database not owned by dune"
 
 # prune ------------------------------------------------------------------------------------------------------------
@@ -76,6 +76,21 @@ newest=$(libexec/dune-backup list --json | jq -r '.[0].path')
 libexec/dune-backup prune --keep 1 >/dev/null 2>&1 || fail "prune failed"
 [ "$(libexec/dune-backup list --json | jq -r '[.[].path] | join(",")')" = "$newest" ] || fail "prune kept the wrong backups"
 [ "$(find "$DUNE_TRASH_DIR" -mindepth 1 -maxdepth 1 -type d | wc -l)" = $((total - 1)) ] || fail "pruned backups not moved to the trash"
+
+# Listing order is newest first, written out here rather than derived from a sort: `latest`, prune and the restore drill
+# all take the first entry. A name-collision suffix (-2) is the later backup of the same millisecond; labels follow
+# the timestamp.
+(
+	export DUNE_BACKUP_DIR="$work/order"
+	for b in 20260101T000000.000Z 20251231T235959.999Z-before-patch 20260925T110000.000Z 20260925T110000.000Z-2 \
+		20260924T030000.000Z-scheduled 20260924T030000.001Z; do
+		mkdir -p "$DUNE_BACKUP_DIR/$b"; echo '{"label":"","created_at":"x","databases":[]}' > "$DUNE_BACKUP_DIR/$b/manifest.json"
+	done
+	mkdir -p "$DUNE_BACKUP_DIR/20270101T000000.000Z.partial"; echo '{"label":"","created_at":"x","databases":[]}' > "$DUNE_BACKUP_DIR/20270101T000000.000Z.partial/manifest.json"
+	got=$(libexec/dune-backup list --json | jq -r '[.[].path | split("/") | last] | join(" ")')
+	want="20260925T110000.000Z-2 20260925T110000.000Z 20260924T030000.001Z 20260924T030000.000Z-scheduled 20260101T000000.000Z 20251231T235959.999Z-before-patch"
+	[ "$got" = "$want" ] || fail "backup list not newest first: $got"
+)
 
 # Default retention (prune with no --keep), as a classifier over a set of dated backups: everything from the last
 # 7 days, then the newest per ISO week for 3 months (91 days), older ones to the trash. "Now" is injected.
