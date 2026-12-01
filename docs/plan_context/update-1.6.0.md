@@ -33,7 +33,9 @@ Known risks from earlier updates:
   `dune-awakening world cvar sandworm.dune.Enabled 0` and read the value back. Storms and the Coriolis stay off
   through the private `UserEngine.ini`; confirm.
 - The Polar Sink is a new map. `data/maps.tsv` lists the maps the world can run (ports, memory caps, level paths);
-  find the new level path in the unpacked server and add a row, or record why not. Travel to other maps still needs
-  the UDP 7778-7808 firewall rule on the host (not yet activated).
+  find the new level path in the unpacked server and add a row, or record why not (`tests/payload/maps-table` checks
+  the table against the server's allowed levels, Director's instancing modes and Funcom's world template). Travel
+  between maps already works (Arrakeen and Harko Village, verified in game 2026-10-01), so the new map should
+  behave the same once it has a row and a partition; the first trip there is its live test.
 - Game guide: add 1.6.0.0 to the version table in `docs/game-guide/economy-social-versions.md`, and start Polar Sink
   entries from game text in the new build's strings.
